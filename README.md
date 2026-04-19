@@ -1,73 +1,53 @@
-# React + TypeScript + Vite
+# Michael W. Smith
+# CSC6304 Week 5 Project
+## Movie Search App Migration (React + Vite + Tailwind + Flask JWT)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frontend: https://project-week-5-33f156.gitlab.io/
+Backend: https://michael-week5-server-bq2n3.sprites.app
 
-Currently, two official plugins are available:
+## Which Framework I Chose and Why
+I chose React with Vite simpley because it was used in the lab. TypeScript came along for the ride the the Vite installation. I learned React uses reusable components, Vite provides fast builds, and TypeScript improves reliability.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Migration from Vanilla JavaScript
+- Replaced manual DOM updates with React rendering
+- Converted search UI into components
+- Used state for token, search text, loading, and results
+- Moved TMDB requests behind Flask backend
+- Styled with Tailwind CSS
+- Deployed frontend with GitLab Pages
 
-## React Compiler
+## JWT Authorization Flow
+1. User enters secret key
+2. Frontend POSTs to /auth
+3. Flask validates key
+4. Flask returns JWT token
+5. Frontend sends Authorization: Bearer <token> for /movies
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Hardest Part
+Integrating WSL, Node/npm, React, Flask, JWT, CORS, Sprites.dev, and GitLab Pages into one deployed system. I had to use multiple terminals to accomplish the testing locally. Also, needed to put in venv mode. So, the venv-related stuff didn't confuse Gitlab, I added those components into my .gitignore file.
 
-## Expanding the ESLint configuration
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Redeploy Flask to Sprites.dev
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+1. Install CLI
+curl -fsSL https://sprites.dev/install.sh | sh
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+2. Create or use existing Sprite
+sprite create michael-week5-server
+sprite use michael-week5-server
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+3. Upload updated backend files
+sprite exec --file server/requirements.txt:/home/sprite/requirements.txt echo uploaded
+sprite exec --file server/app.py:/home/sprite/app.py echo uploaded
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+4. Install dependencies
+sprite exec -- pip install -r /home/sprite/requirements.txt
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+5. Start or restart Flask service
+sprite exec -- sprite-env services create flask-server --cmd python --args /home/sprite/app.py
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+6. Make public
+sprite url update --auth public
+
+7. View deployment info
+sprite info
