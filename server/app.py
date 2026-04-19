@@ -29,6 +29,7 @@ Debug inside the Sprite:
 
 import datetime
 import jwt
+import requests
 from flask import Flask, jsonify, make_response, request
 from flask_cors import CORS
 
@@ -39,6 +40,7 @@ app = Flask(__name__)
 # In production this would come from an environment variable or secrets vault.
 # ---------------------------------------------------------------------------
 SECRET_KEY = "michael-week5-demo-secret-2026"
+TMDB_API_KEY = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJkYTI0ZGQ1ZmZmYWE0MDcxZjgyYmQ1ZGQzNTI0ZTNjNyIsIm5iZiI6MTc3NTg2NzAyNS4yMTIsInN1YiI6IjY5ZDk5NDkxM2Y5NTgwNTE1MmQ5MjViOCIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.0UtniV8FX6022Sjs-UX397KXnfHP-zvWkj6JgE_r074"
 
 # supports_credentials=True is required to allow the browser to send and
 # receive cookies on cross-origin requests (GitLab Pages → Sprites.dev).
@@ -130,6 +132,52 @@ def data():
     }
     return jsonify(demo_data), 200
 
+@app.route("/movies", methods=["GET"])
+def movies():
+    # Reuse the same JWT protection pattern as /data
+    auth_header = request.headers.get("Authorization", "")
+    if auth_header.startswith("Bearer "):
+        token = auth_header[len("Bearer "):]
+    else:
+        token = request.cookies.get("auth_token")
+        if not token:
+            return jsonify({"error": "Missing token — provide Authorization header or auth_token cookie"}), 401
+
+    try:
+        jwt.decode(token, SECRET_KEY, algorithms=["HS256"])
+    except jwt.ExpiredSignatureError:
+        return jsonify({"error": "Token has expired"}), 401
+    except jwt.InvalidTokenError:
+        return jsonify({"error": "Invalid token"}), 401
+
+    query = request.args.get("query", "").strip()
+    if not query:
+        return jsonify({"error": "Missing query parameter"}), 400
+
+    tmdb_url = "https://api.themoviedb.org/3/search/movie"
+
+    try:
+        response = requests.get(
+            tmdb_url,
+            params={"query": query},
+            headers={
+                "Authorization": f"Bearer {TMDB_API_KEY}",
+                "Accept": "application/json",
+            },
+            timeout=10,
+        )
+    except requests.RequestException:
+        return jsonify({"error": "Failed to reach TMDB"}), 502
+
+    if not response.ok:
+        return jsonify({
+            "error": f"TMDB request failed: {response.status_code} {response.reason}"
+        }), 502
+
+    data = response.json()
+    return jsonify({
+        "results": data.get("results", [])
+    }), 200
 
 if __name__ == "__main__":
     # Must listen on 0.0.0.0:8080 for Sprites.dev HTTP routing.
