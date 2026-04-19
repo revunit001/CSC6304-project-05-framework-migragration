@@ -1,0 +1,20 @@
+pages:
+  image: node:22-alpine
+  script:
+    # Restore dependencies from lock file (faster than npm install)
+    - npm ci
+
+    # Vite production build → outputs to dist/
+    # (runs tsc first if you chose a TypeScript template)
+    - npm run build
+
+    # Copy Vite output to public/ (required by GitLab Pages)
+    - mkdir -p public
+    - cp -r dist/* public/
+
+  artifacts:
+    paths:
+      - public
+
+  only:
+    - main
