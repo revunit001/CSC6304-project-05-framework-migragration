@@ -6,7 +6,7 @@ type LoginFormProps = {
 
 const SERVER_URL = import.meta.env.DEV
   ? 'http://localhost:8080'
-  : 'https://YOUR-SPRITE-NAME.spriteapp.io'
+  : 'https://michael-week5-server-bq2n3.sprites.app'
 
 export function LoginForm({ onToken }: LoginFormProps) {
   const [key, setKey] = useState('')
