@@ -47,8 +47,8 @@ TMDB_API_KEY = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJkYTI0ZGQ1ZmZmYWE0MDcxZjgyYmQ1ZGQ
 # When credentials are enabled, origins must be an explicit list — no wildcards.
 CORS(app, origins=[
     "http://localhost:5173",                     # Vite dev server
-    "https://YOUR-SPRITE-NAME.spriteapp.io",     # your Sprites.dev URL
-    "https://YOUR-GITLAB-USERNAME.gitlab.io",    # your GitLab Pages domain
+    "https://michael-week5-server-bq2n3.sprites.app",     # your Sprites.dev URL
+    "https://project-week-5-33f156.gitlab.io",    # your GitLab Pages domain
 ], supports_credentials=True)
 
 
